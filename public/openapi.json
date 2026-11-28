@@ -1,0 +1,1382 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Thapar Smart Library Portal API",
+    "version": "1.0.0",
+    "description": "OpenAPI specification generated from the Express route handlers in the submitted repository. It documents implemented routes and their observed request fields. Some response payloads are intentionally represented as generic JSON objects where the implementation returns database-dependent structures."
+  },
+  "servers": [
+    {
+      "url": "https://thapar-library-portal.vercel.app",
+      "description": "Vercel deployment supplied by the project team"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health"
+    },
+    {
+      "name": "Authentication"
+    },
+    {
+      "name": "Library and bookings"
+    },
+    {
+      "name": "Gate and administration"
+    },
+    {
+      "name": "Computer vision"
+    },
+    {
+      "name": "Community"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "description": "Returns process uptime and database health information.",
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "uptime": {
+                      "type": "number"
+                    },
+                    "database": {
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "uptime",
+                    "database",
+                    "timestamp"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "summary": "Health check",
+        "description": "Returns process uptime and database health information.",
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "uptime": {
+                      "type": "number"
+                    },
+                    "database": {
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "uptime",
+                    "database",
+                    "timestamp"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/auth/send-otp": {
+      "post": {
+        "summary": "Send student OTP",
+        "description": "Creates and sends a one-time verification code for a student email and roll number.",
+        "responses": {
+          "200": {
+            "description": "OTP request accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid required student details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "OTP delivery or server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "roll": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "roll"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/auth/verify-otp": {
+      "post": {
+        "summary": "Verify student OTP",
+        "description": "Verifies the OTP and returns a student identity object on success.",
+        "responses": {
+          "200": {
+            "description": "OTP verified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid verification parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "roll": {
+                    "type": "string"
+                  },
+                  "otp": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "roll",
+                  "otp"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/state": {
+      "get": {
+        "summary": "Get complete portal state",
+        "description": "Returns the current seat, booking, report, audit-log, email and demo-speed snapshot.",
+        "responses": {
+          "200": {
+            "description": "Current portal state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Library and bookings"
+        ]
+      }
+    },
+    "/api/reserve": {
+      "post": {
+        "summary": "Reserve a seat",
+        "description": "Creates a pending seat reservation/hold for a student. A student may have at most one active reservation.",
+        "responses": {
+          "200": {
+            "description": "Reservation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing parameters, active booking, or seat unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "studentId": {
+                    "type": "string"
+                  },
+                  "studentName": {
+                    "type": "string"
+                  },
+                  "zoneKey": {
+                    "type": "string"
+                  },
+                  "duration": {
+                    "type": "integer"
+                  },
+                  "seatId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "studentId",
+                  "studentName",
+                  "zoneKey",
+                  "duration"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Library and bookings"
+        ]
+      }
+    },
+    "/api/check-in": {
+      "post": {
+        "summary": "Check in to a reserved seat",
+        "description": "Checks a booking into its assigned seat. Set isReturning=true to resume after a break.",
+        "responses": {
+          "200": {
+            "description": "Check-in result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid booking or seat mismatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bookingId": {
+                    "type": "string"
+                  },
+                  "seatId": {
+                    "type": "string"
+                  },
+                  "isReturning": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "bookingId",
+                  "seatId"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Library and bookings"
+        ]
+      }
+    },
+    "/api/checkout": {
+      "post": {
+        "summary": "Check out of a seat",
+        "description": "Releases a booking and makes its seat available.",
+        "responses": {
+          "200": {
+            "description": "Checkout result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bookingId": {
+                    "type": "string"
+                  },
+                  "statusType": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "bookingId"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Library and bookings"
+        ]
+      }
+    },
+    "/api/request-break": {
+      "post": {
+        "summary": "Request a break",
+        "description": "Starts a grace/break period for an occupied booking.",
+        "responses": {
+          "200": {
+            "description": "Break request result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid booking or break request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "bookingId": {
+                    "type": "string"
+                  },
+                  "duration": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "bookingId",
+                  "duration"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Library and bookings"
+        ]
+      }
+    },
+    "/api/override/entry": {
+      "post": {
+        "summary": "Librarian guest entry override",
+        "description": "Records a manual entry override for a zone.",
+        "responses": {
+          "200": {
+            "description": "Entry override result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing zone or operation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "zoneKey": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "zoneKey"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Gate and administration"
+        ]
+      }
+    },
+    "/api/override/exit": {
+      "post": {
+        "summary": "Librarian manual exit override",
+        "description": "Records a manual exit/clearance override for a zone.",
+        "responses": {
+          "200": {
+            "description": "Exit override result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing zone or operation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "zoneKey": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "zoneKey"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Gate and administration"
+        ]
+      }
+    },
+    "/api/reconcile-exit": {
+      "post": {
+        "summary": "Reconcile exit events",
+        "description": "Runs the gate exit reconciliation operation. No request body is required by the current handler.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "tags": [
+          "Gate and administration"
+        ]
+      }
+    },
+    "/api/demo-speed": {
+      "post": {
+        "summary": "Set demo speed",
+        "description": "Updates the demo-speed flag used by reservation and break timers.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "demoSpeed": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "demoSpeed"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Gate and administration"
+        ]
+      }
+    },
+    "/api/vision/detect": {
+      "post": {
+        "summary": "Run image-based YOLO detection",
+        "description": "Accepts base64 image data and optional thresholds. The current Vercel runtime returns 503 with fallback information because Python/PyTorch is unavailable in its Node serverless runtime.",
+        "responses": {
+          "200": {
+            "description": "Detection result or runtime fallback",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing image data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Python AI runtime unavailable on Vercel; client fallback is suggested",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "imageBase64": {
+                    "type": "string"
+                  },
+                  "iouThreshold": {
+                    "type": "number"
+                  },
+                  "confThreshold": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "imageBase64"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Computer vision"
+        ]
+      }
+    },
+    "/api/logs/clear": {
+      "post": {
+        "summary": "Clear audit logs",
+        "description": "Clears the audit log list. This is a state-changing administrative operation.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "tags": [
+          "Gate and administration"
+        ]
+      }
+    },
+    "/api/override/clear-seat": {
+      "post": {
+        "summary": "Clear a seat manually",
+        "description": "Clears a seat using zone, seat and optional booking identifiers.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "zoneKey": {
+                    "type": "string"
+                  },
+                  "seatId": {
+                    "type": "string"
+                  },
+                  "bookingId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Gate and administration"
+        ]
+      }
+    },
+    "/api/gate/tap": {
+      "post": {
+        "summary": "Process gate card tap",
+        "description": "Processes a student roll number at the gate and determines the applicable entry, return or exit action.",
+        "responses": {
+          "200": {
+            "description": "Gate tap result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing student ID or gate operation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "studentId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "studentId"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Gate and administration"
+        ]
+      }
+    },
+    "/api/reports/create": {
+      "post": {
+        "summary": "Create a seat discrepancy report",
+        "description": "Creates a report when a student finds a mismatch between displayed and physical seat occupancy.",
+        "responses": {
+          "200": {
+            "description": "Report creation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing report parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "seatId": {
+                    "type": "string"
+                  },
+                  "zoneKey": {
+                    "type": "string"
+                  },
+                  "reporterRoll": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "seatId",
+                  "zoneKey",
+                  "reporterRoll"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Gate and administration"
+        ]
+      }
+    },
+    "/api/reports/resolve": {
+      "post": {
+        "summary": "Resolve a seat discrepancy report",
+        "description": "Allows a librarian to resolve a report using an action value supported by the application.",
+        "responses": {
+          "200": {
+            "description": "Report resolution result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing report parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reportId": {
+                    "type": "string"
+                  },
+                  "action": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reportId",
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Gate and administration"
+        ]
+      }
+    },
+    "/api/ai/model-info": {
+      "get": {
+        "summary": "Get AI model information",
+        "description": "Returns model metadata and metrics currently hard-coded in the server handler. These values are API output, not independently validated evaluation results.",
+        "responses": {
+          "200": {
+            "description": "Model metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Computer vision"
+        ]
+      }
+    },
+    "/api/ai/detect-seats": {
+      "post": {
+        "summary": "Classify chair occupancy from bounding boxes",
+        "description": "Accepts chair and person bounding boxes and classifies each chair as vacant or occupied using the configured IoU threshold.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chairBoxes": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 4,
+                      "maxItems": 4
+                    }
+                  },
+                  "personBoxes": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 4,
+                      "maxItems": 4
+                    }
+                  },
+                  "iouThreshold": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Computer vision"
+        ]
+      }
+    },
+    "/api/community/state": {
+      "get": {
+        "summary": "Get community contribution state",
+        "description": "Returns community locations, contributor and contribution state.",
+        "responses": {
+          "200": {
+            "description": "Community state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Community"
+        ]
+      }
+    },
+    "/api/community/contributor/auth": {
+      "post": {
+        "summary": "Authenticate a community contributor",
+        "description": "Creates or retrieves a contributor profile using a roll number and Thapar email.",
+        "responses": {
+          "200": {
+            "description": "Contributor profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing details or email domain is not accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "roll": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "roll",
+                  "email"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Community"
+        ]
+      }
+    },
+    "/api/community/contribute": {
+      "post": {
+        "summary": "Submit a community image contribution",
+        "description": "Submits a base64 image for a selected location and contributor. The handler attempts to invoke the Python seat-counting script; runtime availability depends on deployment environment.",
+        "responses": {
+          "200": {
+            "description": "Contribution result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid contribution fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Location cooldown is active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Contribution processing error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "locationId": {
+                    "type": "string"
+                  },
+                  "imageBase64": {
+                    "type": "string"
+                  },
+                  "rollNumber": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "locationId",
+                  "imageBase64",
+                  "rollNumber"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Community"
+        ]
+      }
+    },
+    "/api/community/book": {
+      "post": {
+        "summary": "Book a community seat",
+        "description": "Creates a community seat booking for a student with a Thapar email.",
+        "responses": {
+          "200": {
+            "description": "Community booking result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing details, invalid location or email, or booking failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "locationId": {
+                    "type": "string"
+                  },
+                  "seatNumber": {
+                    "type": "string"
+                  },
+                  "studentRoll": {
+                    "type": "string"
+                  },
+                  "studentEmail": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "locationId",
+                  "seatNumber",
+                  "studentRoll",
+                  "studentEmail"
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Community"
+        ]
+      }
+    },
+    "/api/community/donate": {
+      "post": {
+        "summary": "Record a community donation",
+        "description": "Records a donation amount and donor name.",
+        "responses": {
+          "200": {
+            "description": "Donation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "donorName": {
+                    "type": "string"
+                  },
+                  "amount": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Community"
+        ]
+      }
+    }
+  }
+}

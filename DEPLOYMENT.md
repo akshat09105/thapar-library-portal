@@ -56,7 +56,7 @@ Docker Compose runs the hardened container with persistent storage volume so you
 ### 1. Fast Start:
 ```bash
 # Clone or open the folder
-cd library_claude
+cd thapar-library-portal
 
 # Build and start container in detached background mode
 docker compose up -d --build

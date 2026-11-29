@@ -37,9 +37,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (_) {}
   }
 
-  // Ensure default mode is 'final'
-  const savedMode = localStorage.getItem('thapar_portal_mode') || 'final';
-  switchPortalMode(savedMode, false);
+  // Classic View is now the unified single view
+  switchPortalMode('classic', false);
 
   // Pre-render immediately with default state to eliminate startup flicker/jump
   renderCommunityUI();
@@ -55,41 +54,11 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(tickCooldownTimers, 1000);
 });
 
-// Mode Switcher (Final Submission Mode vs Classic Prototype)
-window.switchPortalMode = function(mode, savePref = true) {
-  if (savePref) localStorage.setItem('thapar_portal_mode', mode);
-  const finalView = document.getElementById('finalSubmissionView');
+// Unified Classic View Mode (Final Mode portal lives directly inside Classic View)
+window.switchPortalMode = function(mode = 'classic', savePref = true) {
+  if (savePref) localStorage.setItem('thapar_portal_mode', 'classic');
   const classicView = document.getElementById('classicPrototypeView');
-  const btnFinal = document.getElementById('toggleFinalModeBtn');
-  const btnClassic = document.getElementById('toggleClassicModeBtn');
-
-  if (mode === 'final') {
-    if (finalView) finalView.classList.remove('hidden');
-    if (classicView) classicView.classList.add('hidden');
-    
-    if (btnFinal) {
-      btnFinal.className = "px-4 py-2 rounded-lg transition-all bg-thapar-red text-white shadow-sm font-bold flex items-center gap-1.5";
-    }
-    if (btnClassic) {
-      btnClassic.className = "px-4 py-2 rounded-lg transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5";
-    }
-  } else {
-    if (finalView) finalView.classList.add('hidden');
-    if (classicView) classicView.classList.remove('hidden');
-    
-    if (btnFinal) {
-      btnFinal.className = "px-4 py-2 rounded-lg transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5";
-    }
-    if (btnClassic) {
-      btnClassic.className = "px-4 py-2 rounded-lg transition-all bg-slate-900 text-white shadow-sm font-bold flex items-center gap-1.5";
-    }
-
-    // Lazy load classic seat vision if not already initialized
-    if (!window.classicSeatVisionLoaded && window.initSeatVision) {
-      window.classicSeatVisionLoaded = true;
-      window.initSeatVision();
-    }
-  }
+  if (classicView) classicView.classList.remove('hidden');
 };
 
 // Persona Switcher (Student vs Contributor)
@@ -230,7 +199,10 @@ function renderLocationTabs() {
 
   container.innerHTML = locs.map(l => {
     const data = CommunityState.locations.find(x => x.id === l.id);
+    const seats = (data && Array.isArray(data.seats)) ? data.seats : [];
     const vacantCount = data ? data.empty_seats_count : 0;
+    const occCount = seats.filter(s => s.status === 'OCCUPIED').length;
+    const hasPhoto = Boolean(data && data.last_image);
     const isSelected = CommunityState.activeLocationId === l.id;
 
     const activeClass = isSelected
@@ -239,19 +211,23 @@ function renderLocationTabs() {
 
     const badgeClass = isSelected
       ? "bg-white/20 text-white"
-      : (vacantCount > 0 ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500");
+      : (hasPhoto ? (vacantCount > 0 ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800") : "bg-slate-100 text-slate-500");
+
+    const badgeText = hasPhoto
+      ? `${vacantCount} Empty`
+      : 'No Image Yet';
 
     return `
       <button onclick="selectCommunityLocation('${l.id}')" class="p-3.5 rounded-2xl border text-left transition-all flex flex-col justify-between gap-2 ${activeClass}">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-1">
           <span class="text-base">${l.icon}</span>
           <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${badgeClass}">
-            ${vacantCount > 0 ? `${vacantCount} Vacant` : 'No Image Yet'}
+            ${badgeText}
           </span>
         </div>
         <div>
           <span class="text-xs font-mono font-bold block leading-tight">${l.name}</span>
-          <span class="text-[10px] opacity-75 font-mono">Live Detection Grid</span>
+          <span class="text-[10px] opacity-75 font-mono">${l.id === 'csed' ? 'CSED Dedicated Model' : 'Top & Side View AI'}</span>
         </div>
       </button>
     `;
@@ -272,6 +248,8 @@ function renderActiveLocationView() {
   const loc = CommunityState.locations.find(l => l.id === CommunityState.activeLocationId);
   const titleEl = document.getElementById('activeLocTitle');
   const countEl = document.getElementById('activeLocVacantCount');
+  const occCountEl = document.getElementById('activeLocOccupiedCount');
+  const viewBadgeEl = document.getElementById('activeLocViewBadge');
   const metaEl = document.getElementById('activeLocMeta');
   const emptyStateEl = document.getElementById('activeLocEmptyState');
   const liveContentEl = document.getElementById('activeLocLiveContent');
@@ -279,8 +257,18 @@ function renderActiveLocationView() {
 
   if (!loc) return;
 
+  const seats = Array.isArray(loc.seats) ? loc.seats : [];
+  const occCount = seats.filter(s => s.status === 'OCCUPIED').length;
+  const viewTag = seats.find(s => s.viewType)?.viewType;
+
   if (titleEl) titleEl.textContent = loc.name;
   if (countEl) countEl.textContent = loc.empty_seats_count || 0;
+  if (occCountEl) occCountEl.textContent = occCount;
+  if (viewBadgeEl) {
+    viewBadgeEl.textContent = loc.id === 'csed'
+      ? 'CSED Model (best.pt)'
+      : (viewTag === 'top' ? 'Top-View AI' : (viewTag === 'side' ? 'Side-View AI' : 'Top & Side AI'));
+  }
 
   // Metadata
   if (metaEl) {
@@ -322,6 +310,25 @@ function renderActiveLocationView() {
   if (emptyStateEl) emptyStateEl.classList.add('hidden');
   if (liveContentEl) liveContentEl.classList.remove('hidden');
 
+  // Render batch photo switcher if multiple photos were uploaded in this session
+  const batchBar = document.getElementById('batchGalleryBar');
+  const batchList = batchResultsByLocation[loc.id];
+  if (batchBar) {
+    if (Array.isArray(batchList) && batchList.length > 1) {
+      batchBar.classList.remove('hidden');
+      batchBar.innerHTML = batchList.map((item, idx) => {
+        const active = item.isActive;
+        const cls = active
+          ? 'bg-slate-900 text-white border-slate-900'
+          : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200';
+        return `<button onclick="selectBatchPhoto('${loc.id}', ${idx})" class="px-3 py-1.5 rounded-lg border text-xs font-mono font-bold transition-all ${cls}">Photo ${idx + 1} (${item.emptySeatsCount} Empty)</button>`;
+      }).join('');
+    } else {
+      batchBar.classList.add('hidden');
+      batchBar.innerHTML = '';
+    }
+  }
+
   // Render Canvas with numbered boxes
   drawCanvasWithBoxes(loc);
 
@@ -329,7 +336,19 @@ function renderActiveLocationView() {
   renderSeatBookingGrid(loc);
 }
 
-// Draw Image with Numbered Empty Seat Boxes
+window.selectBatchPhoto = function(locId, idx) {
+  const batchList = batchResultsByLocation[locId];
+  const loc = CommunityState.locations.find(l => l.id === locId);
+  if (!batchList || !batchList[idx] || !loc) return;
+  batchList.forEach((b, i) => { b.isActive = (i === idx); });
+  const chosen = batchList[idx];
+  loc.last_image = chosen.imageBase64;
+  loc.seats = chosen.seats;
+  loc.empty_seats_count = chosen.emptySeatsCount;
+  renderActiveLocationView();
+};
+
+// Draw Image with Numbered Empty & Full Seat Boxes
 function drawCanvasWithBoxes(loc) {
   const canvas = document.getElementById('topViewCanvas');
   if (!canvas) return;
@@ -337,48 +356,52 @@ function drawCanvasWithBoxes(loc) {
 
   const img = new Image();
   img.onload = () => {
-    canvas.width = 640;
-    canvas.height = 640;
+    const natW = img.naturalWidth || 640;
+    const natH = img.naturalHeight || 640;
+    const canvasW = 640;
+    const canvasH = Math.max(320, Math.min(720, Math.round(canvasW * (natH / natW))));
+    canvas.width = canvasW;
+    canvas.height = canvasH;
 
     // Draw base image
-    ctx.drawImage(img, 0, 0, 640, 640);
+    ctx.drawImage(img, 0, 0, canvasW, canvasH);
 
-    const scaleX = 640 / (img.naturalWidth || 640);
-    const scaleY = 640 / (img.naturalHeight || 640);
+    const scaleX = canvasW / natW;
+    const scaleY = canvasH / natH;
 
-    // Overlay seats
-    (loc.seats || []).forEach((seat) => {
-      const box = seat.box.map((v, i) => Math.round(v * (i % 2 === 0 ? scaleX : scaleY)));
-      const [x1, y1, x2, y2] = box;
-      const w = x2 - x1;
-      const h = y2 - y1;
+    // Overlay ONLY empty/vacant (Green) and reserved/booked (Orange) seats — no red occupied boxes
+    (loc.seats || [])
+      .filter((seat) => seat.status !== 'OCCUPIED')
+      .forEach((seat) => {
+        const box = seat.box.map((v, i) => Math.round(v * (i % 2 === 0 ? scaleX : scaleY)));
+        const [x1, y1, x2, y2] = box;
+        const w = Math.max(6, x2 - x1);
+        const h = Math.max(6, y2 - y1);
 
-      const isBooked = seat.status === 'BOOKED';
+        const isBooked = seat.status === 'BOOKED';
 
-      // Box outline
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = isBooked ? '#f59e0b' : '#10b981';
-      ctx.strokeRect(x1, y1, w, h);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = isBooked ? '#f59e0b' : '#10b981';
+        ctx.strokeRect(x1, y1, w, h);
 
-      // Box tint
-      ctx.fillStyle = isBooked ? 'rgba(245, 158, 11, 0.22)' : 'rgba(16, 185, 129, 0.20)';
-      ctx.fillRect(x1, y1, w, h);
+        ctx.fillStyle = isBooked ? 'rgba(245, 158, 11, 0.22)' : 'rgba(16, 185, 129, 0.20)';
+        ctx.fillRect(x1, y1, w, h);
 
-      // Seat Badge Pill
-      const label = isBooked ? `${seat.id} [BOOKED]` : `${seat.id} [VACANT]`;
-      ctx.font = 'bold 12px "Space Grotesk", monospace';
-      const textMetrics = ctx.measureText(label);
-      const badgeW = textMetrics.width + 12;
-      const badgeH = 20;
-      const badgeX = Math.max(0, x1);
-      const badgeY = Math.max(0, y1 - badgeH - 3);
+        // Seat Badge Pill
+        const label = isBooked ? `${seat.id} [BOOKED]` : `${seat.id} [EMPTY]`;
+        ctx.font = 'bold 11px "Space Grotesk", monospace';
+        const textMetrics = ctx.measureText(label);
+        const badgeW = textMetrics.width + 10;
+        const badgeH = 18;
+        const badgeX = Math.max(0, Math.min(canvasW - badgeW, x1));
+        const badgeY = Math.max(0, y1 - badgeH - 2);
 
-      ctx.fillStyle = isBooked ? '#b45309' : '#047857';
-      ctx.fillRect(badgeX, badgeY, badgeW, badgeH);
+        ctx.fillStyle = isBooked ? '#b45309' : '#047857';
+        ctx.fillRect(badgeX, badgeY, badgeW, badgeH);
 
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(label, badgeX + 6, badgeY + 14);
-    });
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(label, badgeX + 5, badgeY + 13);
+      });
   };
   img.src = loc.last_image;
 }
@@ -394,7 +417,18 @@ function renderSeatBookingGrid(loc) {
     return;
   }
 
-  container.innerHTML = seats.map(s => {
+  // Order VACANT first, then BOOKED (occupied seats are not shown)
+  const ordered = [
+    ...seats.filter(s => s.status !== 'BOOKED' && s.status !== 'OCCUPIED'),
+    ...seats.filter(s => s.status === 'BOOKED')
+  ];
+
+  if (ordered.length === 0) {
+    container.innerHTML = '<p class="text-xs text-slate-400 font-mono">No empty seats detected in this image.</p>';
+    return;
+  }
+
+  container.innerHTML = ordered.map(s => {
     const isBooked = s.status === 'BOOKED';
 
     if (isBooked) {
@@ -406,7 +440,7 @@ function renderSeatBookingGrid(loc) {
           </div>
           <span class="text-[11px] text-amber-700 font-mono">Booked (10m grace)</span>
           <button disabled class="w-full mt-1 py-1 text-[11px] font-mono bg-slate-200 text-slate-500 rounded-lg cursor-not-allowed">
-            Occupied
+            Reserved
           </button>
         </div>
       `;
@@ -416,9 +450,9 @@ function renderSeatBookingGrid(loc) {
       <div class="p-3 rounded-xl border border-emerald-300 bg-emerald-50/60 hover:bg-emerald-50 transition-all flex flex-col justify-between gap-1.5 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="text-xs font-mono font-bold text-emerald-900">${s.id}</span>
-          <span class="text-[9px] font-mono px-1.5 py-0.5 bg-emerald-200 text-emerald-800 rounded font-bold">VACANT</span>
+          <span class="text-[9px] font-mono px-1.5 py-0.5 bg-emerald-200 text-emerald-800 rounded font-bold">EMPTY</span>
         </div>
-        <span class="text-[11px] text-emerald-700 font-mono">Model Verified (640px)</span>
+        <span class="text-[11px] text-emerald-700 font-mono">Conf ${Math.round(s.confidence || 90)}%</span>
         <button onclick="openBookingModal('${loc.id}', '${s.id}')" class="w-full mt-1 py-1.5 text-xs font-mono font-bold bg-thapar-red hover:bg-thapar-darkRed text-white rounded-lg transition-all shadow-sm">
           Reserve Desk
         </button>
@@ -570,9 +604,14 @@ function renderContributorUploadBox() {
   const formEl = document.getElementById('contribUploadForm');
   const lockTimerEl = document.getElementById('contribLockTimerText');
   const locNameEl = document.getElementById('contribUploadLocName');
+  const viewModeRow = document.getElementById('contribViewModeRow');
 
   if (!loc) return;
   if (locNameEl) locNameEl.textContent = loc.name;
+  if (viewModeRow) {
+    if (loc.id === 'csed') viewModeRow.classList.add('hidden');
+    else viewModeRow.classList.remove('hidden');
+  }
 
   if (loc.isCooldownActive) {
     if (lockEl) lockEl.classList.remove('hidden');
@@ -588,36 +627,90 @@ function renderContributorUploadBox() {
 }
 
 let activeUploadBase64 = null;
+let activeUploadQueue = [];
+const batchResultsByLocation = {};
 
 function setupCommunityUpload() {
   const input = document.getElementById('communityFileInput');
   const dropZone = document.getElementById('communityDropZone');
   const previewImg = document.getElementById('communityImagePreview');
+  const batchLabel = document.getElementById('communityBatchCountLabel');
+  const batchThumbs = document.getElementById('communityBatchThumbnails');
   const submitBtn = document.getElementById('btnSubmitContribution');
 
   if (input) {
     input.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) {
-        handleFileSelect(e.target.files[0]);
+      if (e.target.files && e.target.files.length > 0) {
+        handleFilesSelect(Array.from(e.target.files));
       }
     });
   }
 
-  function handleFileSelect(file) {
-    if (!file.type.startsWith('image/')) {
-      alert("Please upload an image file (.jpg, .png, .webp)");
+  if (dropZone) {
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-emerald-500', 'bg-emerald-50/40');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evt => {
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-emerald-500', 'bg-emerald-50/40');
+      });
+    });
+    dropZone.addEventListener('drop', (e) => {
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleFilesSelect(Array.from(e.dataTransfer.files));
+      }
+    });
+  }
+
+  function handleFilesSelect(files) {
+    const validFiles = files.filter(f => f.type.startsWith('image/'));
+    if (validFiles.length === 0) {
+      alert("Please upload valid image files (.jpg, .png, .webp)");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      activeUploadBase64 = e.target.result;
-      if (previewImg) {
-        previewImg.src = activeUploadBase64;
-        previewImg.classList.remove('hidden');
-      }
-      if (submitBtn) submitBtn.disabled = false;
-    };
-    reader.readAsDataURL(file);
+
+    activeUploadQueue = [];
+    if (batchThumbs) batchThumbs.innerHTML = '';
+
+    let loaded = 0;
+    validFiles.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        activeUploadQueue.push({ name: file.name, dataUrl: e.target.result });
+        loaded++;
+        if (loaded === validFiles.length) {
+          activeUploadBase64 = activeUploadQueue[0].dataUrl;
+          if (previewImg) {
+            previewImg.src = activeUploadBase64;
+            previewImg.classList.remove('hidden');
+          }
+          if (batchLabel) {
+            if (activeUploadQueue.length > 1) {
+              batchLabel.textContent = `${activeUploadQueue.length} pictures queued — all will be analyzed!`;
+              batchLabel.classList.remove('hidden');
+            } else {
+              batchLabel.classList.add('hidden');
+            }
+          }
+          if (batchThumbs) {
+            if (activeUploadQueue.length > 1) {
+              batchThumbs.innerHTML = activeUploadQueue.map((item, idx) =>
+                `<img src="${item.dataUrl}" title="${item.name}" class="h-14 w-14 object-cover rounded-lg border border-slate-300 shadow-xs" />`
+              ).join('');
+              batchThumbs.classList.remove('hidden');
+            } else {
+              batchThumbs.classList.add('hidden');
+            }
+          }
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      };
+      reader.readAsDataURL(file);
+    });
   }
 }
 
@@ -773,10 +866,162 @@ async function runBestModelInBrowser(imgSrc) {
   }
 }
 
+let libraryOnnxSession = null;
+let isLibraryOnnxLoading = false;
+
+async function getLibraryOnnxSession() {
+  if (libraryOnnxSession) return libraryOnnxSession;
+  if (typeof ort === 'undefined') return null;
+  if (isLibraryOnnxLoading) {
+    for (let i = 0; i < 40; i++) {
+      await new Promise(r => setTimeout(r, 200));
+      if (libraryOnnxSession) return libraryOnnxSession;
+    }
+  }
+  try {
+    isLibraryOnnxLoading = true;
+    ort.env.wasm.numThreads = 1;
+    ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/';
+    libraryOnnxSession = await ort.InferenceSession.create('/library_best.onnx', {
+      executionProviders: ['wasm']
+    });
+    console.log("✓ Custom library_best.onnx loaded into browser memory!");
+    return libraryOnnxSession;
+  } catch (err) {
+    console.warn("Browser library_best.onnx fallback notice:", err);
+    return null;
+  } finally {
+    isLibraryOnnxLoading = false;
+  }
+}
+
+async function runLibraryModelInBrowser(imgSrc) {
+  try {
+    const session = await getLibraryOnnxSession();
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = async () => {
+        try {
+          const origW = img.naturalWidth || 640;
+          const origH = img.naturalHeight || 640;
+          let emptyBoxes = [];
+
+          if (session) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 640;
+            canvas.height = 640;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, 640, 640);
+            const imgData = ctx.getImageData(0, 0, 640, 640).data;
+
+            const float32Data = new Float32Array(3 * 640 * 640);
+            const channelSize = 640 * 640;
+            for (let i = 0; i < channelSize; i++) {
+              float32Data[i] = imgData[i * 4] / 255.0;
+              float32Data[channelSize + i] = imgData[i * 4 + 1] / 255.0;
+              float32Data[2 * channelSize + i] = imgData[i * 4 + 2] / 255.0;
+            }
+            const tensor = new ort.Tensor('float32', float32Data, [1, 3, 640, 640]);
+            const feeds = {};
+            feeds[session.inputNames[0] || 'images'] = tensor;
+            const results = await session.run(feeds);
+            const preds = results[session.outputNames[0] || 'output0'].data;
+            const numAnchors = 8400;
+            const rawBoxes = [];
+            for (let col = 0; col < numAnchors; col++) {
+              const conf = preds[4 * numAnchors + col];
+              if (conf >= 0.14) {
+                const xc = preds[0 * numAnchors + col];
+                const yc = preds[1 * numAnchors + col];
+                const w = preds[2 * numAnchors + col];
+                const h = preds[3 * numAnchors + col];
+                rawBoxes.push({
+                  box: [
+                    Math.round((xc - w / 2) * (origW / 640)),
+                    Math.round((yc - h / 2) * (origH / 640)),
+                    Math.round((xc + w / 2) * (origW / 640)),
+                    Math.round((yc + h / 2) * (origH / 640))
+                  ],
+                  confidence: conf
+                });
+              }
+            }
+            emptyBoxes = nonMaxSuppression(rawBoxes, 0.45);
+          }
+
+          // Optional TFJS COCO-SSD fallback for persons & side-view chairs in browser-only environments (e.g. Vercel)
+          let personBoxes = [];
+          let cocoChairBoxes = [];
+          if (window.cocoSsd) {
+            try {
+              if (!window._commCocoModel) window._commCocoModel = await cocoSsd.load();
+              const preds = await window._commCocoModel.detect(img);
+              preds.forEach(p => {
+                const [x, y, bw, bh] = p.bbox;
+                const box = [Math.round(x), Math.round(y), Math.round(x + bw), Math.round(y + bh)];
+                if (p.class === 'person') {
+                  personBoxes.push({ box, confidence: p.score });
+                } else if (p.class === 'chair' && p.score >= 0.25) {
+                  const ycNorm = (y + bh / 2) / Math.max(1, origH);
+                  const aspect = bh / Math.max(1, bw);
+                  if (ycNorm >= 0.42 && aspect <= 2.15) {
+                    cocoChairBoxes.push({ box, confidence: p.score });
+                  }
+                }
+              });
+            } catch (_) {}
+          }
+
+          const finalSeats = [];
+          let vIdx = 0;
+          emptyBoxes.forEach(b => {
+            const overlapsPerson = personBoxes.some(p => calculateIoU(b.box, p.box) >= 0.22);
+            if (!overlapsPerson) {
+              finalSeats.push({
+                id: `Seat #${++vIdx}`,
+                box: b.box,
+                confidence: Math.round(b.confidence * 1000) / 10,
+                status: 'VACANT',
+                occupantType: 'none'
+              });
+            }
+          });
+          cocoChairBoxes.forEach(ch => {
+            const overlapsPerson = personBoxes.some(p => calculateIoU(ch.box, p.box) >= 0.22);
+            const overlapsExisting = finalSeats.some(s => calculateIoU(ch.box, s.box) >= 0.25);
+            if (!overlapsPerson && !overlapsExisting) {
+              finalSeats.push({
+                id: `Seat #${++vIdx}`,
+                box: ch.box,
+                confidence: Math.round(ch.confidence * 1000) / 10,
+                status: 'VACANT',
+                occupantType: 'none'
+              });
+            }
+          });
+          resolve(finalSeats);
+        } catch (err) {
+          console.warn("runLibraryModelInBrowser inner error:", err);
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = imgSrc;
+    });
+  } catch (err) {
+    console.warn("runLibraryModelInBrowser error:", err);
+    return null;
+  }
+}
+
 window.submitTopViewContribution = function() { window.submitContribution(); };
 window.submitContribution = async function() {
-  if (!activeUploadBase64) {
-    showToast("No Image Selected", "Please select or drop an image first.", "error");
+  const queue = activeUploadQueue.length > 0
+    ? activeUploadQueue
+    : (activeUploadBase64 ? [{ name: 'photo.jpg', dataUrl: activeUploadBase64 }] : []);
+
+  if (queue.length === 0) {
+    showToast("No Image Selected", "Please select or drop one or more images first.", "error");
     return;
   }
   if (!CommunityState.contributor) {
@@ -784,52 +1029,93 @@ window.submitContribution = async function() {
     return;
   }
 
+  const locId = CommunityState.activeLocationId;
+  const isCsed = locId === 'csed';
+  const viewModeEl = document.getElementById('contribViewModeSelect');
+  const viewMode = (!isCsed && viewModeEl) ? viewModeEl.value : 'auto';
+
   const btn = document.getElementById('btnSubmitContribution');
   btn.disabled = true;
-  btn.innerHTML = `<span class="inline-block animate-spin mr-2">⚡</span> Running best.onnx Neural Model...`;
 
   try {
-    // 1. Run client-side inference using the exact exported best.onnx model
-    let clientDetectedSeats = null;
-    try {
-      clientDetectedSeats = await runBestModelInBrowser(activeUploadBase64);
-      if (clientDetectedSeats && clientDetectedSeats.length > 0) {
-        console.log("Client-side best.onnx verified empty seats:", clientDetectedSeats);
+    const batchResults = [];
+    let totalReward = 0;
+
+    for (let i = 0; i < queue.length; i++) {
+      const item = queue[i];
+      btn.innerHTML = queue.length > 1
+        ? `<span class="inline-block animate-spin mr-2">⚡</span> Analyzing Photo ${i + 1} of ${queue.length}...`
+        : (isCsed
+          ? `<span class="inline-block animate-spin mr-2">⚡</span> Running CSED best.onnx Model...`
+          : `<span class="inline-block animate-spin mr-2">⚡</span> Detecting Empty Chairs...`);
+
+      let clientDetectedSeats = null;
+      try {
+        clientDetectedSeats = isCsed
+          ? await runBestModelInBrowser(item.dataUrl)
+          : await runLibraryModelInBrowser(item.dataUrl);
+      } catch (onnxErr) {
+        console.warn("Browser ONNX runner notice:", onnxErr);
       }
-    } catch (onnxErr) {
-      console.warn("Browser best.onnx runner notice:", onnxErr);
+
+      const res = await fetch(API_BASE + '/api/community/contribute', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          locationId: locId,
+          imageBase64: item.dataUrl,
+          rollNumber: CommunityState.contributor.roll_number,
+          name: CommunityState.contributor.name,
+          viewMode,
+          clientSeats: clientDetectedSeats || []
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        showToast("Upload Blocked", data.error || "Contribution failed.", "error");
+        return;
+      }
+
+      totalReward += (data.rewardEarned || 3.0);
+      const savedSeats = (data.location && data.location.seats_json)
+        ? JSON.parse(data.location.seats_json)
+        : [];
+      batchResults.push({
+        imageBase64: item.dataUrl,
+        seats: savedSeats,
+        emptySeatsCount: data.emptySeatsCount || 0,
+        viewType: data.viewType || viewMode,
+        isActive: i === queue.length - 1
+      });
     }
 
-    // 2. Submit to server (sending clientSeats if detected)
-    const res = await fetch(API_BASE + '/api/community/contribute', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        locationId: CommunityState.activeLocationId,
-        imageBase64: activeUploadBase64,
-        rollNumber: CommunityState.contributor.roll_number,
-        name: CommunityState.contributor.name,
-        clientSeats: clientDetectedSeats || []
-      })
-    });
-
-    const data = await res.json();
-    if (!res.ok || data.error) {
-      showToast("Upload Blocked", data.error || "Contribution failed.", "error");
-      return;
-    }
+    batchResultsByLocation[locId] = batchResults;
 
     // Update local contributor wallet
-    CommunityState.contributor.wallet_balance = (CommunityState.contributor.wallet_balance || 0) + 3.0;
-    CommunityState.contributor.total_contributions = (CommunityState.contributor.total_contributions || 0) + 1;
+    CommunityState.contributor.wallet_balance = (CommunityState.contributor.wallet_balance || 0) + totalReward;
+    CommunityState.contributor.total_contributions = (CommunityState.contributor.total_contributions || 0) + queue.length;
     localStorage.setItem('thapar_contributor_user', JSON.stringify(CommunityState.contributor));
 
-    showToast("🎉 ₹3.00 Credited to Your Purse!", `Identified ${data.emptySeatsCount} empty seats via custom model!`, "success");
+    const lastResult = batchResults[batchResults.length - 1];
+    const summaryMsg = queue.length > 1
+      ? `Processed ${queue.length} photos! Latest photo has ${lastResult.emptySeatsCount} empty seats.`
+      : (isCsed
+        ? `Identified ${lastResult.emptySeatsCount} empty seats via CSED model!`
+        : `Marked ${lastResult.emptySeatsCount} empty seats (${lastResult.viewType} view)!`);
+    showToast(`🎉 ₹${totalReward.toFixed(2)} Credited to Your Purse!`, summaryMsg, "success");
 
-    // Reset upload input
+    // Reset upload inputs so user can immediately upload more anytime
     activeUploadBase64 = null;
+    activeUploadQueue = [];
+    const fileInput = document.getElementById('communityFileInput');
+    if (fileInput) fileInput.value = '';
     const previewImg = document.getElementById('communityImagePreview');
     if (previewImg) previewImg.classList.add('hidden');
+    const batchLabel = document.getElementById('communityBatchCountLabel');
+    if (batchLabel) batchLabel.classList.add('hidden');
+    const batchThumbs = document.getElementById('communityBatchThumbnails');
+    if (batchThumbs) { batchThumbs.innerHTML = ''; batchThumbs.classList.add('hidden'); }
 
     // Invalidate state fingerprint so full re-render happens
     lastCommunityFingerprint = "";
@@ -839,7 +1125,6 @@ window.submitContribution = async function() {
     switchPersona('student');
     renderCommunityUI();
 
-    // Smooth scroll down to the active location card
     setTimeout(() => {
       const activeLocCard = document.getElementById('activeLocTitle');
       if (activeLocCard) {
@@ -849,8 +1134,8 @@ window.submitContribution = async function() {
   } catch (err) {
     showToast("Network Error", err.message, "error");
   } finally {
-    btn.disabled = false;
-    btn.textContent = "🚀 Process With Model & Claim ₹3 Reward";
+    btn.disabled = activeUploadQueue.length === 0 && !activeUploadBase64;
+    btn.textContent = "🚀 Run AI Model & Claim ₹3.00 Reward";
   }
 };
 

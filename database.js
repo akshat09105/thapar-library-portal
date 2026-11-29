@@ -262,7 +262,7 @@ function seedDatabase() {
           if (isInitiallyOccupied) {
             const randIndex = Math.floor(Math.random() * MOCK_NAMES.length);
             const randRoll = String(Math.floor(102103000 + Math.random() * 9000));
-            bId = `bk-seed-${Math.floor(10000 + Math.random() * 90000)}`;
+            bId = `bk-seed-${zoneKey.replace(/[^a-zA-Z0-9]/g, '')}-${seatCode}`;
 
             insertBooking.run(
               bId,
@@ -1017,8 +1017,8 @@ function getCommunityState() {
     locations: locations.map(l => ({
       ...l,
       seats: l.seats_json ? JSON.parse(l.seats_json) : [],
-      isCooldownActive: l.cooldown_until > now,
-      cooldownSecondsLeft: Math.max(0, Math.ceil((l.cooldown_until - now) / 1000))
+      isCooldownActive: false,
+      cooldownSecondsLeft: 0
     })),
     activeBookings,
     donations,
@@ -1044,7 +1044,7 @@ function authContributor(name, roll, email) {
 
 function updateCommunityLocation(locationId, { imageBase64, seats, emptySeatsCount, contributorName, contributorRoll }) {
   const now = Date.now();
-  const cooldownUntil = now + (10 * 60 * 1000); // 10-minute cooldown
+  const cooldownUntil = 0; // Unlimited photo uploads enabled
 
   db.prepare(`
     UPDATE community_locations

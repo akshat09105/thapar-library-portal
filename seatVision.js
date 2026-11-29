@@ -11,7 +11,8 @@ const SeatVisionState = {
   activePresetIndex: 0,
   iouThreshold: 0.30,
   perspectiveAngle: '45', // 30, 45, 60 degrees
-  displayFilter: 'all', // 'all', 'empty_only'
+  viewMode: 'auto', // 'auto', 'top', 'side'
+  displayFilter: 'empty_only', // 'all', 'empty_only'
   showGrid: true,
   showLabels: true,
   showBoxes: true,
@@ -729,7 +730,8 @@ async function analyzeUploadedImage(img) {
       body: JSON.stringify({
         imageBase64: base64Data,
         iouThreshold: SeatVisionState.iouThreshold,
-        confThreshold: 0.25
+        confThreshold: 0.22,
+        viewMode: SeatVisionState.viewMode || 'auto'
       })
     });
 
@@ -901,6 +903,17 @@ function setupEventListeners() {
         analyzeUploadedImage(SeatVisionState.activeImage);
       } else {
         runPresetAnalysis(PRESET_CAMERAS[SeatVisionState.activePresetIndex]);
+      }
+    });
+  }
+
+  // Camera View Mode Selector (Top / Side / Auto)
+  const viewModeSelect = document.getElementById('viewModeSelect');
+  if (viewModeSelect) {
+    viewModeSelect.addEventListener('change', (e) => {
+      SeatVisionState.viewMode = e.target.value;
+      if (SeatVisionState.activeImage) {
+        analyzeUploadedImage(SeatVisionState.activeImage);
       }
     });
   }

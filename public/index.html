@@ -80,330 +80,30 @@
 <body class="text-slate-800 font-sans min-h-screen flex flex-col">
 
   <!-- ========================================================================= -->
-  <!-- STICKY TOP BAR: PROJECT VIEW SWITCHER (ALWAYS VISIBLE AT TOP)             -->
-  <!-- ========================================================================= -->
-  <!-- ========================================================================= -->
-  <!-- FIXED TOP BAR: PROJECT VIEW SWITCHER (ALWAYS PINNED AT TOP)               -->
+  <!-- FIXED TOP BAR: THAPAR SMART LIBRARY PORTAL                                -->
   <!-- ========================================================================= -->
   <header class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm px-4 py-2.5">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 text-left">
         <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse flex-shrink-0"></span>
         <div>
-          <span class="text-xs md:text-sm font-mono font-extrabold text-slate-900 uppercase tracking-wider block leading-tight">PROJECT SUBMISSION VIEW</span>
-          <span class="text-[10px] md:text-[11px] text-slate-500 font-mono hidden sm:inline-block">Real-Time Empty Seat Detection & Student Welfare Booking</span>
+          <span class="text-xs md:text-sm font-mono font-extrabold text-slate-900 uppercase tracking-wider block leading-tight">THAPAR SMART LIBRARY PORTAL</span>
+          <span class="text-[10px] md:text-[11px] text-slate-500 font-mono hidden sm:inline-block">Classic Terminals + Real-Time Empty Seat Detection &amp; Booking</span>
         </div>
       </div>
-      <div class="inline-flex p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs font-mono font-semibold shadow-inner flex-shrink-0">
-        <button id="toggleFinalModeBtn" onclick="switchPortalMode('final')" class="px-3 md:px-4 py-1.5 md:py-2 rounded-lg transition-all bg-thapar-red text-white shadow-sm font-bold flex items-center gap-1.5 text-xs">
-          <span>⚡ Final Mode</span>
-          <span class="text-[9px] bg-white/25 px-1.5 py-0.5 rounded font-mono hidden sm:inline">ACTIVE</span>
-        </button>
-        <button id="toggleClassicModeBtn" onclick="switchPortalMode('classic')" class="px-3 md:px-4 py-1.5 md:py-2 rounded-lg transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5 text-xs">
-          <span>🏛️ Classic View</span>
-        </button>
-      </div>
+      <a href="#liveSeatVisionSection" class="px-3 md:px-4 py-1.5 md:py-2 rounded-xl bg-thapar-red hover:bg-thapar-darkRed text-white shadow-sm font-mono font-bold text-xs flex items-center gap-1.5 transition-all">
+        <span>⚡ Live Seat Detection</span>
+      </a>
     </div>
   </header>
 
   <!-- Main Container with top padding for fixed navbar -->
   <div class="max-w-6xl w-full mx-auto space-y-8 pt-20 pb-12 px-4 md:px-8 flex-grow">
-    
-    <!-- ========================================================================= -->
-    <!-- FINAL SUBMISSION VIEW (CROWDSOURCED SEAT ALLOCATION + REWARD PURSE)     -->
-    <!-- ========================================================================= -->
-    <div id="finalSubmissionView" class="space-y-8">
-
-      <!-- WELFARE & NON-ABUSE ETHICAL NOTICE -->
-      <div class="bg-gradient-to-r from-red-50 via-rose-50/70 to-amber-50/60 border-2 border-thapar-red/30 rounded-2xl p-4 md:p-5 shadow-sm flex items-start gap-4">
-        <div class="w-10 h-10 rounded-xl bg-thapar-red text-white flex-shrink-0 flex items-center justify-center shadow-sm">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-        </div>
-        <div>
-          <h3 class="text-xs md:text-sm font-bold text-slate-900 font-mono flex flex-wrap items-center gap-2">
-            <span>CAMPUS WELFARE & COMMUNITY INTEGRITY NOTICE</span>
-            <span class="text-[10px] font-bold bg-thapar-red/10 text-thapar-red px-2 py-0.5 rounded-full border border-thapar-red/20 uppercase">Student Welfare</span>
-          </h3>
-          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-            <strong>Please do not misuse this platform.</strong> This website is built purely for the genuine welfare, productivity, and convenience of Thapar University students and college staff to save precious study time. All uploaded images are mathematically analyzed through our neural model (<code class="bg-slate-100 px-1 py-0.5 rounded text-thapar-red font-bold">best.pt</code>). Each location allows 1 contribution per 10-minute window to avoid spam.
-          </p>
-        </div>
-      </div>
-
-      <!-- PERSONA SWITCHER HEADER (STUDENT vs CONTRIBUTOR) -->
-      <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div>
-          <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest block mb-1">CHOOSE YOUR ROLE:</span>
-          <h2 class="text-lg md:text-xl font-extrabold text-slate-900 font-mono tracking-tight" id="finalPersonaTitle">
-            🎓 Student Portal • Find & Reserve Live Empty Seats
-          </h2>
-          <p class="text-xs text-slate-500 mt-0.5" id="finalPersonaSubtitle">
-            Browse live campus images, see numbered vacant desks, and reserve with your @thapar.edu ID.
-          </p>
-        </div>
-
-        <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 w-full md:w-auto">
-          <button id="roleStudentBtn" onclick="switchPersona('student')" class="flex-1 md:flex-none px-5 py-2.5 rounded-xl font-mono text-xs font-bold transition-all bg-white text-slate-900 shadow-sm border border-slate-200 flex items-center justify-center gap-2">
-            <span>🎓 Student (Book Seats)</span>
-          </button>
-          <button id="roleContributorBtn" onclick="switchPersona('contributor')" class="flex-1 md:flex-none px-5 py-2.5 rounded-xl font-mono text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>📸 Contributor (Earn ₹3)</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 4 CAMPUS LOCATION SELECTOR TABS -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-mono font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
-            Select Monitored Campus Zone:
-          </span>
-          <span class="text-[11px] text-slate-400 font-mono">4 Real Locations</span>
-        </div>
-        <div id="communityLocationTabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <!-- Populated dynamically by communityPortal.js -->
-        </div>
-      </div>
-
-      <!-- =================================================================== -->
-      <!-- PERSONA VIEW 1: NORMAL STUDENT (VIEW EMPTY SEATS & RESERVE)         -->
-      <!-- =================================================================== -->
-      <div id="studentPersonaSection" class="space-y-6">
-
-        <!-- ACTIVE LOCATION STATUS & HERO COUNTER -->
-        <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-            <div>
-              <span class="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full uppercase border border-emerald-200">
-                Live Zone Feed
-              </span>
-              <h3 id="activeLocTitle" class="text-xl font-bold font-mono text-slate-900 mt-1">CSED (Computer Science Dept)</h3>
-              <p id="activeLocMeta" class="text-xs text-slate-500 mt-0.5">Awaiting first image from community contributor</p>
-            </div>
-            
-            <!-- Hero Vacant Count Badge -->
-            <div class="bg-gradient-to-br from-emerald-50 to-teal-50/70 border-2 border-emerald-400/80 rounded-2xl p-4 flex items-center gap-4 shadow-sm self-start sm:self-auto">
-              <span id="activeLocVacantCount" class="text-4xl md:text-5xl font-extrabold text-emerald-600 font-mono tracking-tight">0</span>
-              <div class="leading-tight">
-                <span class="text-sm font-bold text-slate-800 font-mono block">EMPTY SEATS</span>
-                <span class="text-[11px] text-emerald-700">Ready for 10-min booking</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Cooldown Notice -->
-          <div id="activeLocCooldownBanner" class="hidden p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs font-mono text-amber-800 flex items-center">
-            <!-- Populated dynamically -->
-          </div>
-
-          <!-- NO LIVE PHOTO STATE (When location has no contributed photo yet) -->
-          <div id="activeLocEmptyState" class="p-8 md:p-12 border-2 border-dashed border-slate-300 rounded-2xl text-center bg-slate-50/60 space-y-3">
-            <div class="w-14 h-14 rounded-2xl bg-slate-200 text-slate-500 mx-auto flex items-center justify-center">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </div>
-            <h4 class="text-sm font-bold font-mono text-slate-800">No Live Image Contributed Yet</h4>
-            <p class="text-xs text-slate-500 max-w-md mx-auto">
-              Be the first student to add an image of this area. The YOLO model will automatically detect and number the empty seats, and <strong>₹3 will be credited to your purse</strong>!
-            </p>
-            <button onclick="switchPersona('contributor')" class="inline-flex items-center gap-2 px-4 py-2 bg-thapar-red hover:bg-thapar-darkRed text-white text-xs font-mono font-bold rounded-xl transition-all shadow-sm">
-              <span>Switch to Contributor Mode & Add Image</span>
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-            </button>
-          </div>
-
-          <!-- LIVE PHOTO & SEAT GRID VIEW (When photo exists) -->
-          <div id="activeLocLiveContent" class="hidden space-y-6">
-            <!-- Canvas with Numbered Bounding Boxes -->
-            <div class="relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-md">
-              <canvas id="topViewCanvas" class="w-full h-auto block max-h-[500px] object-contain mx-auto" width="640" height="640"></canvas>
-            </div>
-            <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-500 font-mono px-1">
-              <span class="flex items-center gap-3">
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span> Green = Vacant Seat (Numbered)</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-500 inline-block"></span> Orange = Reserved (10m Grace)</span>
-              </span>
-              <span>Model Resolution: 640×640px</span>
-            </div>
-
-            <!-- Numbered Seat Cards Grid -->
-            <div class="space-y-3 pt-3 border-t border-slate-100">
-              <h4 class="text-xs font-mono font-bold text-slate-800 uppercase flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                Select a Numbered Seat to Reserve (10-Minute Hold Window):
-              </h4>
-              <div id="seatCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                <!-- Populated dynamically -->
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- =================================================================== -->
-      <!-- PERSONA VIEW 2: CONTRIBUTOR (UPLOAD PHOTO & EARN RS 3)             -->
-      <!-- =================================================================== -->
-      <div id="contributorPersonaSection" class="hidden space-y-6">
-
-        <!-- SIGN IN / SIGN UP FORM (IF NOT LOGGED IN) -->
-        <div id="contribAuthSection" class="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm space-y-5">
-          <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
-            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">
-              ₹
-            </div>
-            <div>
-              <h3 class="text-base font-bold font-mono text-slate-900">Contributor Sign-Up & Purse Registration</h3>
-              <p class="text-xs text-slate-500">Earn ₹3 credited directly into your purse for every verified image you add.</p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label class="block text-xs font-mono font-semibold text-slate-700 mb-1">Full Name:</label>
-              <input type="text" id="contribInputName" placeholder="e.g. Akshat Gupta" class="w-full text-xs font-mono p-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-thapar-red focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-mono font-semibold text-slate-700 mb-1">Student Roll Number:</label>
-              <input type="text" id="contribInputRoll" placeholder="e.g. 102103445" class="w-full text-xs font-mono p-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-thapar-red focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-xs font-mono font-semibold text-slate-700 mb-1">Thapar Email (@thapar.edu):</label>
-              <input type="email" id="contribInputEmail" placeholder="roll@thapar.edu" class="w-full text-xs font-mono p-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-thapar-red focus:outline-none" />
-            </div>
-          </div>
-
-          <button onclick="loginContributor()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
-            <span>Register & Open Contributor Purse</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-          </button>
-        </div>
-
-        <!-- CONTRIBUTOR DASHBOARD & PURSE (WHEN LOGGED IN) -->
-        <div id="contribDashboardSection" class="hidden space-y-6">
-          
-          <!-- Contributor Wallet Card -->
-          <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white rounded-3xl p-6 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-            <div>
-              <span class="text-[10px] font-mono uppercase bg-white/20 text-white px-2 py-0.5 rounded-full font-bold">
-                Contributor Wallet Active
-              </span>
-              <h3 class="text-xl font-bold font-mono mt-1" id="contribNameDisplay">Contributor Name</h3>
-              <p class="text-xs text-emerald-100 font-mono">Roll: <span id="contribRollDisplay">102103xxx</span> &bull; Bounty: ₹3 per verified image</p>
-            </div>
-
-            <div class="flex items-center gap-5 bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/20">
-              <div class="text-right">
-                <span class="text-[10px] font-mono uppercase block text-emerald-100">Purse Balance</span>
-                <span id="contribWalletBalance" class="text-3xl font-extrabold font-mono tracking-tight text-white">₹0.00</span>
-              </div>
-              <div class="border-l border-white/20 pl-4 text-right">
-                <span class="text-[10px] font-mono uppercase block text-emerald-100">Contributions</span>
-                <span id="contribTotalCount" class="text-lg font-bold font-mono text-emerald-200">0 Uploads</span>
-              </div>
-              <button onclick="logoutContributor()" title="Switch Account" class="text-xs text-white/80 hover:text-white underline font-mono ml-2">
-                Exit
-              </button>
-            </div>
-          </div>
-
-          <!-- UPLOAD FORM FOR ACTIVE LOCATION -->
-          <div class="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm space-y-5">
-            <div>
-              <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest block">STEP 2: ADD AN IMAGE</span>
-              <h3 class="text-base font-bold font-mono text-slate-900 mt-0.5">
-                Add an Image for: <span id="contribUploadLocName" class="text-thapar-red">Selected Location</span>
-              </h3>
-              <p class="text-xs text-slate-500">Add an image of the chairs and desks. The neural network will process at 640×640 resolution, number each vacant seat, and immediately credit ₹3.00 to your wallet.</p>
-            </div>
-
-            <!-- Cooldown Lock Box (Shows if someone uploaded recently) -->
-            <div id="contribCooldownLockBox" class="hidden p-6 rounded-2xl bg-amber-50 border-2 border-amber-300 text-center space-y-2">
-              <div class="w-10 h-10 rounded-full bg-amber-200 text-amber-800 mx-auto flex items-center justify-center font-bold">
-                ⏳
-              </div>
-              <h4 class="text-sm font-bold font-mono text-amber-900">10-Minute Cooldown Lock Active for this Zone</h4>
-              <p id="contribLockTimerText" class="text-xs text-amber-700 font-mono">
-                Next contribution opens soon
-              </p>
-              <p class="text-[11px] text-slate-500 max-w-md mx-auto">
-                Each campus location accepts 1 update per 10-minute window to avoid duplicate spam and ensure students have time to arrive at their booked seats.
-              </p>
-            </div>
-
-            <!-- Active Upload Form -->
-            <div id="contribUploadForm" class="space-y-4">
-              <div id="communityDropZone" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-6 bg-slate-50 hover:bg-emerald-50/20 transition-all text-center cursor-pointer relative">
-                <input type="file" id="communityFileInput" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-                <div class="space-y-2">
-                  <div class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-slate-200 mx-auto flex items-center justify-center text-emerald-600">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                  </div>
-                  <p class="text-xs font-bold font-mono text-slate-800">Drop Image Here, or Click to Select</p>
-                  <p class="text-[11px] text-slate-500">Supports JPG, PNG, WEBP. Optimized for 640×640 top perspective.</p>
-                </div>
-              </div>
-
-              <!-- Selected Image Preview -->
-              <div class="text-center">
-                <img id="communityImagePreview" class="hidden max-h-56 rounded-xl border border-slate-200 mx-auto shadow-sm" alt="Preview" />
-              </div>
-
-              <button id="btnSubmitContribution" disabled onclick="submitContribution()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-mono text-xs font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
-                <span>🚀 Run AI Model & Claim ₹3.00 Reward</span>
-              </button>
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- =================================================================== -->
-      <!-- DONATION & SUSTAINABILITY FUND SECTION                              -->
-      <!-- =================================================================== -->
-      <div class="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
-          <div>
-            <div class="flex items-center gap-2 mb-1">
-              <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
-              <span class="text-[10px] font-mono font-bold uppercase text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
-                Community Funded Platform
-              </span>
-            </div>
-            <h3 class="text-base font-bold font-mono text-slate-900">Campus Infrastructure & Server Sustainability Fund</h3>
-            <p class="text-xs text-slate-500">All compute, deep learning inference, and contributor reward purses (₹3 per upload) are funded through voluntary donations from students & alumni.</p>
-          </div>
-
-          <button onclick="openDonationModal()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-mono text-xs font-bold rounded-xl transition-all shadow-sm flex items-center gap-2 self-start sm:self-auto">
-            <span>❤️ Support Platform (Donate)</span>
-          </button>
-        </div>
-
-        <div class="space-y-2">
-          <div class="flex items-center justify-between text-xs font-mono">
-            <span class="text-slate-600">Total Donations Received: <strong id="donationTotalText" class="text-slate-900 text-sm">₹4,250</strong></span>
-            <span id="donationPctText" class="text-indigo-600 font-bold">42.5% Funded</span>
-          </div>
-          <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden border border-slate-200">
-            <div id="donationProgressBar" class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: 42.5%"></div>
-          </div>
-          <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono">
-            <span>Server compute & reward purse target: ₹10,000 / semester</span>
-            <span class="text-emerald-600 font-semibold">100% Student Welfare</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
 
     <!-- ========================================================================= -->
-    <!-- CLASSIC PROTOTYPE WRAPPER (PRESERVED ORIGINAL PORTAL)                    -->
+    <!-- CLASSIC VIEW (UNIFIED PORTAL + CROWDSOURCED EMPTY SEAT DETECTION)         -->
     <!-- ========================================================================= -->
-    <div id="classicPrototypeView" class="space-y-10 hidden">
+    <div id="classicPrototypeView" class="space-y-10">
 
     <!-- Hero / Title Card -->
     <div class="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm text-center relative overflow-hidden">
@@ -418,7 +118,7 @@
               LIVE AUTOMATED CAMPUS
             </span>
             <h1 class="text-xl md:text-2xl font-extrabold tracking-tight text-slate-900 font-mono">THAPAR SMART LIBRARY SYSTEM</h1>
-            <p class="text-xs text-slate-500">Autonomous Seat Allocation, Gate Turnstile Simulation & Side-Angled Vision CCTV</p>
+            <p class="text-xs text-slate-500">Autonomous Seat Allocation, Gate Turnstile Simulation &amp; AI Empty Seat Vision</p>
           </div>
         </div>
 
@@ -427,8 +127,8 @@
             <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
             <span>Model Trained from Scratch</span>
           </button>
-          <a href="#cameraPrototype" class="inline-flex items-center gap-1 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold rounded-xl transition-all shadow-sm">
-            <span>Camera Prototype</span>
+          <a href="#liveSeatVisionSection" class="inline-flex items-center gap-1 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-semibold rounded-xl transition-all shadow-sm">
+            <span>Empty Seat Vision</span>
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
           </a>
         </div>
@@ -492,273 +192,314 @@
       </div>
     </div>
 
-
     <!-- ========================================================================= -->
-    <!-- AI CCTV VISION CAMERA PROTOTYPE (SIDE-ANGLED EMPTY SEAT DETECTOR)       -->
+    <!-- CROWDSOURCED EMPTY SEAT ALLOCATION & AI VISION (REPLACES CAMERA PROTOTYPE) -->
     <!-- ========================================================================= -->
-    <div id="cameraPrototype" class="bg-white border-2 border-slate-200/80 rounded-3xl p-6 md:p-8 shadow-lg space-y-6 relative overflow-hidden">
-      
-      <!-- Top High-Tech Accent Bar -->
-      <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-thapar-red"></div>
+    <div id="liveSeatVisionSection" class="space-y-8 scroll-mt-20">
 
-      <!-- Header & Badges -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+      <!-- WELFARE & NON-ABUSE ETHICAL NOTICE -->
+      <div class="bg-gradient-to-r from-red-50 via-rose-50/70 to-amber-50/60 border-2 border-thapar-red/30 rounded-2xl p-4 md:p-5 shadow-sm flex items-start gap-4">
+        <div class="w-10 h-10 rounded-xl bg-thapar-red text-white flex-shrink-0 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
         <div>
-          <div class="flex flex-wrap items-center gap-2 mb-1.5">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              AI CCTV VISION PROTOTYPE
-            </span>
-            <span id="modelStatusBadge" class="inline-flex items-center text-xs font-mono px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-              <span class="inline-block w-2 h-2 rounded-full bg-blue-500 mr-1.5"></span>
-              PerspectiveSeatNet v2.4 Active
-            </span>
-            <span class="text-xs text-slate-400 font-mono">IoU Spatial Alignment Algorithm</span>
-          </div>
-          <h2 class="text-xl md:text-2xl font-extrabold text-slate-900 font-mono tracking-tight">
-            Side-Angled Library Camera • Empty Seat Detector
+          <h3 class="text-xs md:text-sm font-bold text-slate-900 font-mono flex flex-wrap items-center gap-2">
+            <span>CAMPUS WELFARE &amp; COMMUNITY INTEGRITY NOTICE</span>
+            <span class="text-[10px] font-bold bg-thapar-red/10 text-thapar-red px-2 py-0.5 rounded-full border border-thapar-red/20 uppercase">Student Welfare</span>
+          </h3>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            <strong>Please do not misuse this platform.</strong> This website is built purely for the genuine welfare, productivity, and convenience of Thapar University students and college staff. CSED uses its dedicated fine-tuned <code class="bg-slate-100 px-1 py-0.5 rounded text-thapar-red font-bold">best.pt</code> model, while Library Ground, 1st, and 2nd Floors run our dedicated Library empty-seat model (<code class="bg-slate-100 px-1 py-0.5 rounded text-emerald-700 font-bold">library_best.pt + yolo11s.pt</code>) across both top-view and side-view photos.
+          </p>
+        </div>
+      </div>
+
+      <!-- PERSONA SWITCHER HEADER (STUDENT vs CONTRIBUTOR) -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div>
+          <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest block mb-1">CHOOSE YOUR ROLE:</span>
+          <h2 class="text-lg md:text-xl font-extrabold text-slate-900 font-mono tracking-tight" id="finalPersonaTitle">
+            🎓 Student Portal • Find &amp; Reserve Live Empty Seats
           </h2>
-          <p class="text-xs md:text-sm text-slate-500 mt-0.5">
-            Upload or drop any side-angled library hall photo to instantly calculate and visualize vacant and occupied desks in 3D camera perspective.
+          <p class="text-xs text-slate-500 mt-0.5" id="finalPersonaSubtitle">
+            Browse live campus images, see numbered empty seats, and reserve with your @thapar.edu ID.
           </p>
         </div>
 
-        <!-- Sync Button -->
-        <div class="flex items-center gap-2">
-          <button onclick="syncDetectedToPortal()" class="inline-flex items-center gap-1.5 px-4 py-2 bg-thapar-red hover:bg-thapar-darkRed text-white text-xs font-bold rounded-xl transition-all shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-            <span>Sync Vacancies to Floor Plan</span>
+        <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200 w-full md:w-auto">
+          <button id="roleStudentBtn" onclick="switchPersona('student')" class="flex-1 md:flex-none px-5 py-2.5 rounded-xl font-mono text-xs font-bold transition-all bg-white text-slate-900 shadow-sm border border-slate-200 flex items-center justify-center gap-2">
+            <span>🎓 Student (Book Seats)</span>
+          </button>
+          <button id="roleContributorBtn" onclick="switchPersona('contributor')" class="flex-1 md:flex-none px-5 py-2.5 rounded-xl font-mono text-xs font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center justify-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>📸 Contributor (Earn ₹3)</span>
           </button>
         </div>
       </div>
 
-      <!-- PROMINENT HERO METRICS BANNER (BIG EMPTY SEATS COUNTER) -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        
-        <!-- Big Card 1: Empty Seats Count (Key Request) -->
-        <div class="md:col-span-2 bg-gradient-to-br from-emerald-50 via-teal-50/60 to-white border-2 border-emerald-400/80 rounded-2xl p-5 shadow-sm relative overflow-hidden flex flex-col justify-between animate-pulse-slow">
-          <div class="absolute -right-4 -bottom-4 w-28 h-28 bg-emerald-200/30 rounded-full blur-xl pointer-events-none"></div>
-          
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              VACANT / AVAILABLE SEATS IN VIEW
-            </span>
-            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-200/60 text-emerald-800 font-bold">READY TO OCCUPY</span>
-          </div>
-
-          <div class="my-3 flex items-baseline gap-3">
-            <span id="emptySeatsHeroCount" class="text-5xl md:text-6xl font-extrabold text-emerald-600 font-mono tracking-tight transition-transform duration-200">
-              7
-            </span>
-            <div class="leading-tight">
-              <span class="text-lg md:text-xl font-bold text-slate-800 font-mono block">EMPTY SEATS</span>
-              <span class="text-xs text-emerald-700 font-medium">Free for student reservation</span>
-            </div>
-          </div>
-
-          <div class="text-[11px] text-slate-500 flex items-center justify-between pt-2 border-t border-emerald-200/50">
-            <span>Person-to-Chair IoU &lt; 0.30</span>
-            <span class="text-emerald-700 font-mono font-semibold">Green bounding box overlays</span>
-          </div>
-        </div>
-
-        <!-- Card 2: Occupied Count -->
-        <div class="bg-rose-50/40 border border-rose-200 rounded-2xl p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono font-semibold text-rose-800 uppercase">Occupied Seats</span>
-            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-          </div>
-          <div class="my-2">
-            <span id="occupiedSeatsCount" class="text-3xl font-extrabold text-rose-600 font-mono">3</span>
-            <span class="text-xs text-rose-700 block font-medium">Occupant detected sitting</span>
-          </div>
-          <span class="text-[10px] text-slate-400 font-mono">IoU &ge; Threshold</span>
-        </div>
-
-        <!-- Card 3: Total Monitored & Ratio -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-mono font-semibold text-slate-700 uppercase">Camera Capacity</span>
-            <span id="occupancyRateText" class="text-xs font-mono font-bold text-slate-800">30%</span>
-          </div>
-          <div class="my-2">
-            <span id="totalSeatsCount" class="text-3xl font-extrabold text-slate-800 font-mono">10</span>
-            <span class="text-xs text-slate-500 block font-medium">Total detected desks</span>
-          </div>
-          <!-- Progress bar -->
-          <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-            <div id="occupancyProgressBar" class="bg-rose-500 h-1.5 rounded-full transition-all duration-300" style="width: 30%"></div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- CAMERA SOURCE SELECTION BAR -->
+      <!-- 4 CAMPUS LOCATION SELECTOR TABS -->
       <div class="space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <span class="text-xs font-mono font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
-            Select Camera Feed or Upload Your Side-Angled Photo:
-          </span>
-          <span class="text-[11px] text-slate-400">Click presets for instant test, or upload your own</span>
-        </div>
-
-        <!-- 3 Quick Presets Buttons -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button onclick="loadPreset(0)" class="preset-btn p-3 rounded-xl border border-thapar-red bg-thapar-red/5 text-slate-900 font-bold text-xs text-left transition-all hover:shadow-sm flex items-center justify-between">
-            <div>
-              <span class="block font-mono">Cam 01: Central Reading</span>
-              <span class="text-[10px] text-slate-500 font-normal">35° Side Angle • 10 Desks</span>
-            </div>
-            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">7 Free</span>
-          </button>
-
-          <button onclick="loadPreset(1)" class="preset-btn p-3 rounded-xl border border-slate-200 text-slate-600 text-xs text-left transition-all hover:border-slate-300 hover:shadow-sm flex items-center justify-between">
-            <div>
-              <span class="block font-mono">Cam 02: Quiet Study Pods</span>
-              <span class="text-[10px] text-slate-500 font-normal">45° Elevated CCTV • 8 Desks</span>
-            </div>
-            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">6 Free</span>
-          </button>
-
-          <button onclick="loadPreset(2)" class="preset-btn p-3 rounded-xl border border-slate-200 text-slate-600 text-xs text-left transition-all hover:border-slate-300 hover:shadow-sm flex items-center justify-between">
-            <div>
-              <span class="block font-mono">Cam 03: Computer Lab Row</span>
-              <span class="text-[10px] text-slate-500 font-normal">55° High Ceiling • 12 Desks</span>
-            </div>
-            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">7 Free</span>
-          </button>
-        </div>
-
-        <!-- Custom Image Drag & Drop / File Upload Zone -->
-        <div id="cctvDropZone" class="border-2 border-dashed border-slate-300 hover:border-thapar-red/80 rounded-2xl p-4 bg-slate-50/50 hover:bg-slate-50 transition-all text-center cursor-pointer relative">
-          <input type="file" id="cctvFileInput" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-          <div class="flex items-center justify-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white shadow-sm border border-slate-200 flex items-center justify-center text-thapar-red">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-            </div>
-            <div class="text-left">
-              <p class="text-xs font-bold text-slate-800 font-mono">Drop ANY Side-Angled Library Photo Here, or Click to Browse</p>
-              <p class="text-[11px] text-slate-500">Supports .JPG, .PNG, .WEBP camera captures. Real-time empty seat calculation will execute instantly.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- MAIN INTERACTIVE VIEWPORT (CANVAS & CONTROLS) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        
-        <!-- Live Visualizer Canvas (8 Cols) -->
-        <div class="lg:col-span-8 space-y-2">
-          <div class="relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-md">
-            <!-- Canvas -->
-            <canvas id="visionCanvas" class="w-full h-auto block max-h-[460px] object-contain mx-auto" width="760" height="500"></canvas>
-          </div>
-          <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-500 font-mono px-1">
-            <span class="flex items-center gap-2">
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span> Green = Vacant Seat</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-500 inline-block"></span> Red = Occupied Seat</span>
-              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-cyan-400 inline-block"></span> Cyan = 3D Perspective Depth</span>
-            </span>
-            <span>Live Camera Feed Simulator (30 FPS)</span>
-          </div>
-        </div>
-
-        <!-- Controls & Calibration Panel (4 Cols) -->
-        <div class="lg:col-span-4 bg-slate-50/80 border border-slate-200 rounded-2xl p-4 space-y-4 flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-200/80 pb-2">
-              <span class="text-xs font-mono font-bold text-slate-800 uppercase">Detection Settings</span>
-              <span class="text-[10px] font-mono text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded font-bold">Auto-Calibrated</span>
-            </div>
-
-            <!-- IoU Occupancy Slider (Key feature matching jasminekaur7 repo) -->
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <label for="iouSlider" class="font-mono text-slate-700 font-semibold">IoU Threshold:</label>
-                <span id="iouValue" class="font-mono font-bold text-thapar-red bg-white px-2 py-0.5 rounded border border-slate-200">0.30</span>
-              </div>
-              <input type="range" id="iouSlider" min="0.10" max="0.75" step="0.05" value="0.30" class="w-full accent-thapar-red cursor-pointer" />
-              <p class="text-[10px] text-slate-500 leading-tight">
-                Overlap ratio between detected person & chair box to classify as occupied. Default: 0.30.
-              </p>
-            </div>
-
-            <!-- Perspective Angle Calibrator -->
-            <div class="space-y-1.5">
-              <label for="angleSelect" class="block font-mono text-xs text-slate-700 font-semibold">Perspective Camera Angle:</label>
-              <select id="angleSelect" class="w-full text-xs font-mono p-2 bg-white border border-slate-200 rounded-xl focus:border-thapar-red focus:outline-none text-slate-800">
-                <option value="30">30° Shallow Side-Angle (Eye Level)</option>
-                <option value="45" selected>45° Elevated CCTV Corner Angle (Standard)</option>
-                <option value="60">60° High Ceiling Fisheye / Steep Angle</option>
-              </select>
-            </div>
-
-            <!-- View Filters -->
-            <div class="space-y-2">
-              <label class="block font-mono text-xs text-slate-700 font-semibold">Display Filter:</label>
-              <div class="grid grid-cols-2 gap-2 text-xs font-mono">
-                <button id="filterAllBtn" class="py-1.5 px-2 bg-slate-900 text-white rounded-lg font-bold text-center transition-all">All Desks</button>
-                <button id="filterEmptyBtn" class="py-1.5 px-2 bg-slate-100 text-slate-600 hover:bg-slate-200 rounded-lg font-bold text-center transition-all">Empty Only</button>
-              </div>
-            </div>
-
-            <!-- Overlays Toggles -->
-            <div class="space-y-2 pt-2 border-t border-slate-200 text-xs text-slate-700">
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="toggleGridCheckbox" checked class="rounded text-thapar-red focus:ring-0" />
-                <span class="font-mono text-[11px]">Show 3D Perspective Lines</span>
-              </label>
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" id="toggleLabelsCheckbox" checked class="rounded text-thapar-red focus:ring-0" />
-                <span class="font-mono text-[11px]">Show Seat IDs & Confidence Badges</span>
-              </label>
-            </div>
-          </div>
-
-          <!-- Quick Action -->
-          <button onclick="openModelModal()" class="w-full py-2 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-mono text-xs font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-            <span>View Architecture & Code</span>
-          </button>
-        </div>
-
-      </div>
-
-      <!-- DETECTED SEAT BREAKDOWN TABLE -->
-      <div class="space-y-3 pt-3 border-t border-slate-100">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-mono font-bold text-slate-800 uppercase flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
-            Detected Seat Map & Space Allocations
-          </h3>
-          <span class="text-[11px] text-slate-400 font-mono">Synchronized with Student Reservation Portal</span>
+          <span class="text-xs font-mono font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+            Select Monitored Campus Zone:
+          </span>
+          <span class="text-[11px] text-slate-400 font-mono">4 Real Locations</span>
         </div>
-
-        <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-2xl bg-white max-h-56">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-mono uppercase text-[10px] sticky top-0">
-              <tr>
-                <th class="py-2.5 px-3">Seat ID</th>
-                <th class="py-2.5 px-3">Perspective Zone</th>
-                <th class="py-2.5 px-3">Detection Status</th>
-                <th class="py-2.5 px-3">Person Overlap (IoU)</th>
-                <th class="py-2.5 px-3 text-right">Student Portal Action</th>
-              </tr>
-            </thead>
-            <tbody id="seatInventoryTableBody" class="divide-y divide-slate-100">
-              <!-- Populated dynamically by seatVision.js -->
-            </tbody>
-          </table>
+        <div id="communityLocationTabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Populated dynamically by communityPortal.js -->
         </div>
       </div>
+
+      <!-- =================================================================== -->
+      <!-- PERSONA VIEW 1: NORMAL STUDENT (VIEW EMPTY SEATS & RESERVE)         -->
+      <!-- =================================================================== -->
+      <div id="studentPersonaSection" class="space-y-6">
+
+        <!-- ACTIVE LOCATION STATUS & HERO COUNTER -->
+        <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full uppercase border border-emerald-200">
+                Live Zone Feed
+              </span>
+              <h3 id="activeLocTitle" class="text-xl font-bold font-mono text-slate-900 mt-1">CSED Building</h3>
+              <p id="activeLocMeta" class="text-xs text-slate-500 mt-0.5">Awaiting first image from community contributor</p>
+            </div>
+            
+            <!-- Hero Vacant Count Badge -->
+            <div class="bg-gradient-to-br from-emerald-50 to-teal-50/70 border-2 border-emerald-400/80 rounded-2xl p-4 flex items-center gap-4 shadow-sm self-start sm:self-auto">
+              <span id="activeLocVacantCount" class="text-4xl md:text-5xl font-extrabold text-emerald-600 font-mono tracking-tight">0</span>
+              <div class="leading-tight">
+                <span class="text-sm font-bold text-slate-800 font-mono block">EMPTY SEATS</span>
+                <span class="text-[11px] text-emerald-700" id="activeLocViewBadge">Ready for 10-min booking</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cooldown Notice -->
+          <div id="activeLocCooldownBanner" class="hidden p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs font-mono text-amber-800 flex items-center">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- NO LIVE PHOTO STATE (When location has no contributed photo yet) -->
+          <div id="activeLocEmptyState" class="p-8 md:p-12 border-2 border-dashed border-slate-300 rounded-2xl text-center bg-slate-50/60 space-y-3">
+            <div class="w-14 h-14 rounded-2xl bg-slate-200 text-slate-500 mx-auto flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            </div>
+            <h4 class="text-sm font-bold font-mono text-slate-800">No Live Image Contributed Yet</h4>
+            <p class="text-xs text-slate-500 max-w-md mx-auto">
+              Be the first student to add an image of this area. The YOLO model will automatically detect and number the empty seats, and <strong>₹3 will be credited to your purse</strong>!
+            </p>
+            <button onclick="switchPersona('contributor')" class="inline-flex items-center gap-2 px-4 py-2 bg-thapar-red hover:bg-thapar-darkRed text-white text-xs font-mono font-bold rounded-xl transition-all shadow-sm">
+              <span>Switch to Contributor Mode &amp; Add Image</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <!-- LIVE PHOTO & SEAT GRID VIEW (When photo exists) -->
+          <div id="activeLocLiveContent" class="hidden space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div id="batchGalleryBar" class="hidden flex flex-wrap items-center gap-2"></div>
+              <button onclick="switchPersona('contributor')" class="ml-auto inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-mono font-bold rounded-xl transition-all shadow-sm">
+                <span>📸 Upload More Pictures</span>
+              </button>
+            </div>
+            <!-- Canvas with Numbered Bounding Boxes -->
+            <div class="relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-md">
+              <canvas id="topViewCanvas" class="w-full h-auto block max-h-[500px] object-contain mx-auto" width="640" height="640"></canvas>
+            </div>
+            <div class="flex flex-wrap items-center justify-between text-[11px] text-slate-500 font-mono px-1 gap-2">
+              <span class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span> Green = Empty Chair (Bookable)</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-500 inline-block"></span> Orange = Reserved (10m Grace)</span>
+              </span>
+              <span>Model Resolution: 640px (Top &amp; Side View)</span>
+            </div>
+
+            <!-- Numbered Seat Cards Grid -->
+            <div class="space-y-3 pt-3 border-t border-slate-100">
+              <h4 class="text-xs font-mono font-bold text-slate-800 uppercase flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                Select a Numbered Seat to Reserve (10-Minute Hold Window):
+              </h4>
+              <div id="seatCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- PERSONA VIEW 2: CONTRIBUTOR (UPLOAD PHOTO & EARN RS 3)              -->
+      <!-- =================================================================== -->
+      <div id="contributorPersonaSection" class="hidden space-y-6">
+
+        <!-- SIGN IN / SIGN UP FORM (IF NOT LOGGED IN) -->
+        <div id="contribAuthSection" class="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm space-y-5">
+          <div class="flex items-center gap-3 border-b border-slate-100 pb-4">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">
+              ₹
+            </div>
+            <div>
+              <h3 class="text-base font-bold font-mono text-slate-900">Contributor Sign-Up &amp; Purse Registration</h3>
+              <p class="text-xs text-slate-500">Earn ₹3 credited directly into your purse for every verified image you add.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-mono font-semibold text-slate-700 mb-1">Full Name:</label>
+              <input type="text" id="contribInputName" placeholder="e.g. Akshat Gupta" class="w-full text-xs font-mono p-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-thapar-red focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono font-semibold text-slate-700 mb-1">Student Roll Number:</label>
+              <input type="text" id="contribInputRoll" placeholder="e.g. 102103445" class="w-full text-xs font-mono p-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-thapar-red focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono font-semibold text-slate-700 mb-1">Thapar Email (@thapar.edu):</label>
+              <input type="email" id="contribInputEmail" placeholder="roll@thapar.edu" class="w-full text-xs font-mono p-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-thapar-red focus:outline-none" />
+            </div>
+          </div>
+
+          <button onclick="loginContributor()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-mono text-xs font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
+            <span>Register &amp; Open Contributor Purse</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </button>
+        </div>
+
+        <!-- CONTRIBUTOR DASHBOARD & PURSE (WHEN LOGGED IN) -->
+        <div id="contribDashboardSection" class="hidden space-y-6">
+          
+          <!-- Contributor Wallet Card -->
+          <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white rounded-3xl p-6 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+            <div>
+              <span class="text-[10px] font-mono uppercase bg-white/20 text-white px-2 py-0.5 rounded-full font-bold">
+                Contributor Wallet Active
+              </span>
+              <h3 class="text-xl font-bold font-mono mt-1" id="contribNameDisplay">Contributor Name</h3>
+              <p class="text-xs text-emerald-100 font-mono">Roll: <span id="contribRollDisplay">102103xxx</span> &bull; Bounty: ₹3 per verified image</p>
+            </div>
+
+            <div class="flex items-center gap-5 bg-white/10 backdrop-blur-md p-3.5 rounded-2xl border border-white/20">
+              <div class="text-right">
+                <span class="text-[10px] font-mono uppercase block text-emerald-100">Purse Balance</span>
+                <span id="contribWalletBalance" class="text-3xl font-extrabold font-mono tracking-tight text-white">₹0.00</span>
+              </div>
+              <div class="border-l border-white/20 pl-4 text-right">
+                <span class="text-[10px] font-mono uppercase block text-emerald-100">Contributions</span>
+                <span id="contribTotalCount" class="text-lg font-bold font-mono text-emerald-200">0 Uploads</span>
+              </div>
+              <button onclick="logoutContributor()" title="Switch Account" class="text-xs text-white/80 hover:text-white underline font-mono ml-2">
+                Exit
+              </button>
+            </div>
+          </div>
+
+          <!-- UPLOAD FORM FOR ACTIVE LOCATION -->
+          <div class="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm space-y-5">
+            <div>
+              <span class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest block">STEP 2: ADD IMAGES</span>
+              <h3 class="text-base font-bold font-mono text-slate-900 mt-0.5">
+                Add Image(s) for: <span id="contribUploadLocName" class="text-thapar-red">Selected Location</span>
+              </h3>
+              <p class="text-xs text-slate-500">Upload one or more photos of the chairs and desks. The neural network marks each empty seat and credits ₹3.00 per image to your wallet.</p>
+            </div>
+
+            <!-- Cooldown Lock Box (hidden when unlimited uploads active) -->
+            <div id="contribCooldownLockBox" class="hidden p-6 rounded-2xl bg-amber-50 border-2 border-amber-300 text-center space-y-2">
+              <div class="w-10 h-10 rounded-full bg-amber-200 text-amber-800 mx-auto flex items-center justify-center font-bold">
+                ⏳
+              </div>
+              <h4 class="text-sm font-bold font-mono text-amber-900">Cooldown Active</h4>
+              <p id="contribLockTimerText" class="text-xs text-amber-700 font-mono">Next contribution opens soon</p>
+            </div>
+
+            <!-- Active Upload Form -->
+            <div id="contribUploadForm" class="space-y-4">
+              <div id="contribViewModeRow" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <div>
+                  <span class="text-xs font-mono font-bold text-slate-800 block">Library Camera View Mode</span>
+                  <span class="text-[11px] text-slate-500">Marks Empty (Green) chairs in Top or Side photos.</span>
+                </div>
+                <select id="contribViewModeSelect" class="text-xs font-mono p-2 bg-white border border-slate-200 rounded-lg focus:border-thapar-red focus:outline-none text-slate-800">
+                  <option value="auto" selected>Auto-Detect (Top / Side View)</option>
+                  <option value="top">Top View (Overhead / Stitched)</option>
+                  <option value="side">Side View (Angled / Eye-Level)</option>
+                </select>
+              </div>
+              <div id="communityDropZone" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-2xl p-6 bg-slate-50 hover:bg-emerald-50/20 transition-all text-center cursor-pointer relative">
+                <input type="file" id="communityFileInput" accept="image/*" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                <div class="space-y-2">
+                  <div class="w-12 h-12 rounded-2xl bg-white shadow-sm border border-slate-200 mx-auto flex items-center justify-center text-emerald-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  </div>
+                  <p class="text-xs font-bold font-mono text-slate-800">Drop One or Multiple Top/Side-View Images Here, or Click to Select</p>
+                  <p class="text-[11px] text-slate-500">Supports JPG, PNG, WEBP. Select 1 or multiple pictures anytime—no upload lockout.</p>
+                </div>
+              </div>
+
+              <!-- Selected Image Preview(s) -->
+              <div class="text-center space-y-2">
+                <p id="communityBatchCountLabel" class="hidden text-xs font-mono font-bold text-emerald-700"></p>
+                <div id="communityBatchThumbnails" class="hidden flex flex-wrap items-center justify-center gap-2"></div>
+                <img id="communityImagePreview" class="hidden max-h-56 rounded-xl border border-slate-200 mx-auto shadow-sm" alt="Preview" />
+              </div>
+
+              <button id="btnSubmitContribution" disabled onclick="submitContribution()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-mono text-xs font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
+                <span>🚀 Run AI Model &amp; Claim ₹3.00 Reward</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- DONATION & SUSTAINABILITY FUND SECTION                              -->
+      <!-- =================================================================== -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+              <span class="text-[10px] font-mono font-bold uppercase text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
+                Community Funded Platform
+              </span>
+            </div>
+            <h3 class="text-base font-bold font-mono text-slate-900">Campus Infrastructure &amp; Server Sustainability Fund</h3>
+            <p class="text-xs text-slate-500">All compute, deep learning inference, and contributor reward purses (₹3 per upload) are funded through voluntary donations from students &amp; alumni.</p>
+          </div>
+
+          <button onclick="openDonationModal()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-mono text-xs font-bold rounded-xl transition-all shadow-sm flex items-center gap-2 self-start sm:self-auto">
+            <span>❤️ Support Platform (Donate)</span>
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-600">Total Donations Received: <strong id="donationTotalText" class="text-slate-900 text-sm">₹4,250</strong></span>
+            <span id="donationPctText" class="text-indigo-600 font-bold">42.5% Funded</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden border border-slate-200">
+            <div id="donationProgressBar" class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: 42.5%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+            <span>Server compute &amp; reward purse target: ₹10,000 / semester</span>
+            <span class="text-emerald-600 font-semibold">100% Student Welfare</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
 
     </div>
 
   </div>
-
-    </div>
 
   <!-- ========================================================================= -->
   <!-- MODAL: MODEL TRAINED FROM SCRATCH & ARCHITECTURE DETAILS                 -->
@@ -894,9 +635,6 @@
   <!-- Optional Dual-Engine AI scripts (TensorFlow.js & COCO-SSD) -->
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3"></script>
-  
-  <!-- Custom Vision Script -->
-  <script src="seatVision.js"></script>
 
   <script>
     // Note: Classic seat vision is lazy-loaded ONLY when switching to Classic mode

@@ -4,8 +4,34 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const { Resend } = require('resend');
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const db = require('./database');
+
+let cachedPythonExe = null;
+function resolvePythonExe() {
+  if (cachedPythonExe) return cachedPythonExe;
+  const winPy313 = path.join(os.homedir(), 'AppData', 'Local', 'Programs', 'Python', 'Python313', 'python.exe');
+  const candidates = [
+    process.env.PYTHON_PATH,
+    process.platform === 'win32' && fs.existsSync(winPy313) ? winPy313 : null,
+    process.platform === 'win32' ? 'py' : 'python3',
+    'python3',
+    'python'
+  ].filter(Boolean);
+
+  for (const exe of candidates) {
+    try {
+      const args = exe === 'py' ? ['-3', '-c', 'import sys; print(sys.executable)'] : ['-c', 'import sys; print(sys.executable)'];
+      const check = spawnSync(exe, args, { encoding: 'utf8', timeout: 5000 });
+      if (check.status === 0 && check.stdout && check.stdout.trim()) {
+        cachedPythonExe = check.stdout.trim().split(/\r?\n/)[0];
+        return cachedPythonExe;
+      }
+    } catch (_) {}
+  }
+  cachedPythonExe = process.platform === 'win32' ? 'python' : 'python3';
+  return cachedPythonExe;
+}
 
 // Attempt to load .env in local development if present
 try {
@@ -323,7 +349,7 @@ app.post('/api/demo-speed', (req, res) => {
 
 // 9b. POST /api/vision/detect: Real YOLOv8 AI Seat & Person Detection
 app.post('/api/vision/detect', async (req, res) => {
-  const { imageBase64, iouThreshold, confThreshold } = req.body;
+  const { imageBase64, iouThreshold, confThreshold, viewMode, zone } = req.body;
   if (!imageBase64) {
     return res.status(400).json({ error: "Missing image data" });
   }
@@ -347,13 +373,18 @@ app.post('/api/vision/detect', async (req, res) => {
     const tempFile = path.join(tempDir, `scan_${Date.now()}_${Math.random().toString(36).substring(7)}.jpg`);
     fs.writeFileSync(tempFile, Buffer.from(base64Data, 'base64'));
 
-    const pyScript = path.join(__dirname, 'model', 'yolo_seat_detector.py');
-    const pythonExe = process.platform === 'win32' ? 'python' : 'python3';
+    const useCsed = zone === 'csed';
+    const pyScript = path.join(__dirname, 'model', useCsed ? 'yolo_seat_detector.py' : 'library_seat_detector.py');
+    const pythonExe = resolvePythonExe();
 
     const iou = iouThreshold !== undefined ? iouThreshold : 0.25;
-    const conf = confThreshold !== undefined ? confThreshold : 0.25;
+    const conf = confThreshold !== undefined ? confThreshold : 0.22;
+    const args = [pyScript, '--image', tempFile, '--iou', String(iou), '--conf', String(conf)];
+    if (!useCsed) {
+      args.push('--view', viewMode || 'auto', '--json');
+    }
 
-    const child = spawn(pythonExe, [pyScript, '--image', tempFile, '--iou', String(iou), '--conf', String(conf)]);
+    const child = spawn(pythonExe, args);
 
     let stdoutData = '';
     let stderrData = '';
@@ -590,73 +621,89 @@ app.post('/api/community/contributor/auth', (req, res) => {
   }
 });
 
-// 12c. POST /api/community/contribute: Contributor uploads top-view photo, model numbers empty seats, earns Rs 3
+// 12c. POST /api/community/contribute: Contributor uploads top/side view photo, model marks empty & full seats, earns Rs 3
 app.post('/api/community/contribute', async (req, res) => {
   try {
-    const { locationId, imageBase64, rollNumber, name } = req.body;
+    const { locationId, imageBase64, rollNumber, name, viewMode } = req.body;
     if (!locationId || !imageBase64 || !rollNumber) {
       return res.status(400).json({ error: "Location, image data, and contributor roll number are required." });
     }
 
-    // Check cooldown for this location
     const state = db.getCommunityState();
     const loc = state.locations.find(l => l.id === locationId);
     if (!loc) {
       return res.status(400).json({ error: "Invalid location selected." });
     }
 
-    if (loc.isCooldownActive) {
-      const mins = Math.ceil(loc.cooldownSecondsLeft / 60);
-      return res.status(429).json({ 
-        error: `Cooldown active: A photo was contributed recently for ${loc.name}. Next upload opens in ${mins} minute(s).`,
-        cooldownSecondsLeft: loc.cooldownSecondsLeft
-      });
-    }
-
-    // Run AI detection on image via best.pt
+    // Run AI detection: CSED keeps existing best.pt (count_empty_seats.py), Library uses library_seat_detector.py
+    const isCsed = locationId === 'csed';
     let detectedSeats = [];
     let emptyCount = 0;
+    let occupiedCount = 0;
+    let resolvedViewType = viewMode || 'auto';
 
     const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, "");
-    const tempDir = path.join(os.tmpdir(), 'thapar_temp_vision');
-    if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
-    const tempFile = path.join(tempDir, `contrib_${Date.now()}_${Math.random().toString(36).substring(7)}.jpg`);
-    fs.writeFileSync(tempFile, Buffer.from(base64Data, 'base64'));
+    if (!process.env.VERCEL) {
+      const tempDir = path.join(os.tmpdir(), 'thapar_temp_vision');
+      if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });
+      const tempFile = path.join(tempDir, `contrib_${Date.now()}_${Math.random().toString(36).substring(7)}.jpg`);
+      fs.writeFileSync(tempFile, Buffer.from(base64Data, 'base64'));
 
-    try {
-      const pyScript = path.join(__dirname, 'count_empty_seats.py');
-      const pythonExe = process.platform === 'win32' ? 'python' : 'python3';
-      
-      const { spawnSync } = require('child_process');
-      const pyRun = spawnSync(pythonExe, [pyScript, '--image', tempFile, '--json'], { encoding: 'utf-8', timeout: 30000 });
-      
-      if (pyRun.status === 0 && pyRun.stdout) {
-        const parsed = JSON.parse(pyRun.stdout.trim());
-        if (parsed.success && parsed.boxes) {
-          detectedSeats = parsed.boxes.map((b, i) => ({
-            id: `Seat #${i + 1}`,
-            box: b.box,
-            confidence: b.confidence,
-            status: 'VACANT'
-          }));
-          emptyCount = detectedSeats.length;
+      try {
+        const pythonExe = resolvePythonExe();
+        if (isCsed) {
+          const pyScript = path.join(__dirname, 'count_empty_seats.py');
+          const pyRun = spawnSync(pythonExe, [pyScript, '--image', tempFile, '--json'], { encoding: 'utf-8', timeout: 30000 });
+          if (pyRun.status === 0 && pyRun.stdout) {
+            const parsed = JSON.parse(pyRun.stdout.trim());
+            if (parsed.success && parsed.boxes) {
+              detectedSeats = parsed.boxes.map((b, i) => ({
+                id: `Seat #${i + 1}`,
+                box: b.box,
+                confidence: b.confidence,
+                status: 'VACANT'
+              }));
+              emptyCount = detectedSeats.length;
+            }
+          }
+        } else {
+          const pyScript = path.join(__dirname, 'model', 'library_seat_detector.py');
+          const pyRun = spawnSync(
+            pythonExe,
+            [pyScript, '--image', tempFile, '--view', viewMode || 'auto', '--json'],
+            { encoding: 'utf-8', timeout: 45000 }
+          );
+          if (pyRun.status === 0 && pyRun.stdout) {
+            const parsed = JSON.parse(pyRun.stdout.trim());
+            if (parsed.success && Array.isArray(parsed.seats)) {
+              detectedSeats = parsed.seats.filter(s => s.status !== 'OCCUPIED');
+              emptyCount = detectedSeats.length;
+              occupiedCount = parsed.occupiedSeats !== undefined ? parsed.occupiedSeats : 0;
+              resolvedViewType = parsed.viewType || resolvedViewType;
+            }
+          }
         }
+      } catch (pyErr) {
+        console.warn("Python model execution notice:", pyErr.message);
+      } finally {
+        try { if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile); } catch (_) {}
       }
-    } catch (pyErr) {
-      console.warn("Python best.pt execution notice:", pyErr.message);
-    } finally {
-      try { if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile); } catch (_) {}
     }
 
     // Client provided detections from ONNX browser runner (if serverless environment without Python)
     if (detectedSeats.length === 0 && req.body.clientSeats && Array.isArray(req.body.clientSeats) && req.body.clientSeats.length > 0) {
-      detectedSeats = req.body.clientSeats.map((b, i) => ({
-        id: `Seat #${i + 1}`,
-        box: b.box,
-        confidence: Math.round(b.confidence || 85),
-        status: 'VACANT'
-      }));
+      let vacantIdx = 0;
+      detectedSeats = req.body.clientSeats
+        .filter(b => b.status !== 'OCCUPIED')
+        .map((b) => ({
+          id: b.id || `Seat #${++vacantIdx}`,
+          box: b.box,
+          confidence: Math.round(b.confidence || 85),
+          status: 'VACANT',
+          occupantType: 'none'
+        }));
       emptyCount = detectedSeats.length;
+      occupiedCount = 0;
     }
 
     // Save to database & reward contributor Rs 3
@@ -672,6 +719,9 @@ app.post('/api/community/contribute', async (req, res) => {
       success: true,
       rewardEarned: 3.0,
       emptySeatsCount: emptyCount,
+      occupiedSeatsCount: occupiedCount,
+      totalSeatsCount: emptyCount + occupiedCount,
+      viewType: resolvedViewType,
       location: result.location,
       contributor: result.contributor
     });

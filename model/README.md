@@ -53,5 +53,5 @@ We provide full neural network code written from scratch in PyTorch:
 - **IoU Slider & Angle Calibrator:** Adjust sensitivity in real-time (0.10 to 0.75).
 - **Live Sync Button:** Synchronizes detected empty seat count directly with the Thapar Library Student Reservation floor plan.
 - **API Endpoints:**
-  - `GET /api/ai/model-info`: Specs and accuracy metrics.
-  - `POST /api/ai/detect-seats`: Backend analysis endpoint.
+  - `GET /api/ai/model-info`: Reference specs and baseline metrics for `PerspectiveSeatNet-v2.4`.
+  - `POST /api/ai/detect-seats`: Backend analysis endpoint (uses `yolo_seat_detector.py` when YOLOv8 is available).

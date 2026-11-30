@@ -75,3 +75,5 @@ CREATE TABLE IF NOT EXISTS emails (
     time VARCHAR(30) NOT NULL,                          -- Formatted time
     timestamp BIGINT NOT NULL                           -- Timestamp (Epoch ms)
 );
+
+-- Note: SQLite Write-Ahead Logging (WAL) mode is enabled at runtime by database.js
